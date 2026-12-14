@@ -91,5 +91,13 @@ pipeline {
                 }
             }
         }
+        stage ('Maven Package') {
+            steps {
+                echo "This is Maven Package Stage"
+                dir('backend') {
+                    sh 'mvn -B package -DskipTests'
+                }
+            }
+        }
     }
 }
