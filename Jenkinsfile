@@ -54,7 +54,7 @@ pipeline {
       }
     } 
     
-    stage('Sonar Analysis and Quality Gate') {
+        stage('Sonar Analysis and Quality Gate') {
             environment {
                 SCANNER_HOME = tool 'sonarscanner'
     }
@@ -62,13 +62,12 @@ pipeline {
             environment {
                 SCANNER_HOME = tool 'sonarscanner'
             }
-        
-    stage('Sonar Analysis and Quality Gate') {
-            environment {
-                SCANNER_HOME = tool 'sonarscanner'
+       stage('Sonar Analysis and Quality Gate') {
+        environment {
+        SCANNER_HOME = tool 'sonarscanner'
         }
         steps {
-        withSonarQubeEnv('sonarserver') {
+            withSonarQubeEnv('sonarserver') {
             sh '''
                 "$SCANNER_HOME/bin/sonar-scanner" \
                     -Dsonar.organization=prashanthvenukonti \
