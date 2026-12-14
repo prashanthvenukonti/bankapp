@@ -62,24 +62,29 @@ pipeline {
             environment {
                 SCANNER_HOME = tool 'sonarscanner'
             }
+        
+    stage('Sonar Analysis and Quality Gate') {
+            environment {
+                SCANNER_HOME = tool 'sonarscanner'
+        }
         steps {
-            withSonarQubeEnv('sonarserver') {
-                sh '''
-                    "$SCANNER_HOME/bin/sonar-scanner" \
-                        -Dsonar.organization=prashanthvenukonti \
-                        -Dsonar.projectKey=prashanthvenukonti_novabank \
-                        -Dsonar.projectName=novabank \
-                        -Dsonar.sources=backend/src/main/java \
-                        -Dsonar.tests=backend/src/test/java \
-                        -Dsonar.java.binaries=backend/target/classes \
-                        -Dsonar.java.test.binaries=backend/target/test-classes \
-                        -Dsonar.junit.reportPaths=backend/target/surefire-reports \
-                        -Dsonar.sourceEncoding=UTF-8 \
-                        -Dsonar.qualitygate.wait=true \
-                        -Dsonar.qualitygate.timeout=300
+        withSonarQubeEnv('sonarserver') {
+            sh '''
+                "$SCANNER_HOME/bin/sonar-scanner" \
+                    -Dsonar.organization=prashanthvenukonti \
+                    -Dsonar.projectKey=prashanthvenukonti_novabank \
+                    -Dsonar.projectName=novabank \
+                    -Dsonar.sources=backend/src/main/java \
+                    -Dsonar.tests=backend/src/test/java \
+                    -Dsonar.java.binaries=backend/target/classes \
+                    -Dsonar.java.test.binaries=backend/target/test-classes \
+                    -Dsonar.junit.reportPaths=backend/target/surefire-reports \
+                    -Dsonar.sourceEncoding=UTF-8 \
+                    -Dsonar.qualitygate.wait=true \
+                    -Dsonar.qualitygate.timeout=300
                     '''
                 }
-             }
+            }
         }
     }
 }
