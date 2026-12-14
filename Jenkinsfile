@@ -52,6 +52,28 @@ pipeline {
             archiveArtifacts artifacts: 'trivy-fs-report.txt', allowEmptyArchive: true
         }
       }
-    }  
-  }
+    } 
+    stage (' Sonar Analysis and Quality Gate') {
+    environment {
+        SCANNER_HOME = tool 'sonarscanner'
+    }
+    steps {
+        withSonarQubeEnv('sonarserver') { // Name configured in Jenkins System Config
+                    sh '''
+                      $SCANNER_HOME/bin/sonar-scanner \
+                         -Dsonar.organization=prashanthvenukonti \
+                          -Dsonar.projectKey=prashanthvenukonti_novabank \
+                          -Dsonar.projectName=novabank \
+                          -Dsonar.sources=backend/src/main/java,frontend/server.js,frontend/public \
+                          -Dsonar.test=backend/src/test/java \
+                          -Dsonar.java.binaries=backend/target/classes \
+                          -Dsonar.exclusions=**/node_modules/**,**/trivy-*.txt \
+                          -Dsonar.qualitygate.wait=true \
+                          -Dsonar.qualitygate.timeout=60
+
+                    '''
+                }
+            }
+       }
+    }
 }
