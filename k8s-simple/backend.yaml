@@ -1,11 +1,10 @@
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
-  namespace: bankapp
+  namespace: bank
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: backend
@@ -13,11 +12,11 @@ spec:
     metadata:
       labels:
         app: backend
-   spec:
-  containers:
-    - name: backend
-      image: 426499248959.dkr.ecr.us-east-1.amazonaws.com/shop/backend:157721a79d449b2f52fbe2fe10ff325f5d5b3075
-      ports:
+    spec:
+      containers:
+        - name: backend
+          image: 426499248959.dkr.ecr.us-east-1.amazonaws.com/shop/backend:157721a79d449b2f52fbe2fe10ff325f5d5b3075
+          ports:
             - containerPort: 8080
           env:
             - name: DB_HOST
@@ -45,9 +44,9 @@ apiVersion: v1
 kind: Service
 metadata:
   name: backend
-  namespace: bankapp
+  namespace: bank
   labels:
-    app: web-app
+    app: backend
 spec:
   type: ClusterIP
   selector:
