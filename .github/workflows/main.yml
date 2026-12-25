@@ -1,0 +1,103 @@
+
+name: NovaBank CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: novabank-main
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: 426499248959.dkr.ecr.us-east-1.amazonaws.com
+  BACKEND_REPO: shop/backend
+  FRONTEND_REPO: shop/frontend
+  EKS_CLUSTER: shop
+  K8S_NAMESPACE: bank
+
+jobs:
+  build-and-push:
+    name: Build, Test and Push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Maven Compile
+        working-directory: backend
+        run: mvn -B compile
+
+      - name: Maven Test
+        working-directory: backend
+        run: mvn -B test
+
+      - name: Maven Package
+        working-directory: backend
+        run: mvn -B package -DskipTests
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+
+      - name: Frontend Test
+        working-directory: frontend
+        env:
+          CI: true
+        run: npm test
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::426499248959:role/shop-github-actions
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Backend Docker Image
+        run: |
+          docker build \
+            -t $ECR_REGISTRY/$BACKEND_REPO:$GITHUB_SHA \
+            backend
+
+      - name: Build Frontend Docker Image
+        run: |
+          docker build \
+            -t $ECR_REGISTRY/$FRONTEND_REPO:$GITHUB_SHA \
+            frontend
+
+      - name: Push Backend Image
+        run: |
+          docker push $ECR_REGISTRY/$BACKEND_REPO:$GITHUB_SHA
+
+      - name: Push Frontend Image
+        run: |
+          docker push $ECR_REGISTRY/$FRONTEND_REPO:$GITHUB_SHA
+
+      - name: Build Summary
+        run: |
+          echo "NovaBank images successfully published"
+          echo "Backend: $ECR_REGISTRY/$BACKEND_REPO:$GITHUB_SHA"
+          echo "Frontend: $ECR_REGISTRY/$FRONTEND_REPO:$GITHUB_SHA"
