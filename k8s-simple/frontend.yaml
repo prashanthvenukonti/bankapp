@@ -13,11 +13,11 @@ spec:
     metadata:
       labels:
         app: frontend
-    spec:
-      containers:
-        - name: frontend
-          image: 426499248959.dkr.ecr.us-east-1.amazonaws.com/demoeks-frontend:BUILD_TAG
-          ports:
+  spec:
+  containers:
+    - name: frontend
+      image: 426499248959.dkr.ecr.us-east-1.amazonaws.com/shop/frontend:157721a79d449b2f52fbe2fe10ff325f5d5b3075
+      ports:
             - containerPort: 3000
           env:
             - name: BACKEND_URL
